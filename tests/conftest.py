@@ -4,6 +4,7 @@ import pytest
 
 from belge_asistani.config import Settings
 from belge_asistani.embeddings import HashingEmbedder
+from belge_asistani.llm import ExtractiveLLM
 from belge_asistani.store import MemoryStore
 from pdfgen import make_pdf
 
@@ -55,6 +56,11 @@ def recipe_pdf() -> bytes:
 @pytest.fixture
 def embedder() -> HashingEmbedder:
     return HashingEmbedder(DIM)
+
+
+@pytest.fixture
+def llm() -> ExtractiveLLM:
+    return ExtractiveLLM()
 
 
 def _postgres_store(dim: int):
