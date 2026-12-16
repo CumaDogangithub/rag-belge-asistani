@@ -6,9 +6,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from . import __version__
 from .config import Settings
@@ -20,6 +22,8 @@ from .providers import build_embedder, build_llm, build_store
 from .qa import QAService, Retriever
 from .schemas import AnswerOut, AskIn, DocumentOut, HitOut, SearchIn, UploadOut
 from .store import StoreError, VectorStore
+
+STATIC_DIR = Path(__file__).parent / "static"
 
 
 @dataclass
@@ -129,5 +133,12 @@ def create_app(
     @app.post("/ask", response_model=AnswerOut)
     def ask(body: AskIn) -> AnswerOut:
         return AnswerOut.of(services.qa.ask(body.question, body.top_k, body.document_ids))
+
+    if STATIC_DIR.is_dir():
+        app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+        @app.get("/", include_in_schema=False)
+        def index() -> FileResponse:
+            return FileResponse(STATIC_DIR / "index.html")
 
     return app

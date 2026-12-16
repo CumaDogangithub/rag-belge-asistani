@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAG Belge Asistanı</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Belge Asistanı</h1>
+    <p id="status" class="muted">Bağlanıyor…</p>
+  </header>
+  <main>
+    <section class="card">
+      <h2>PDF yükle</h2>
+      <form id="upload-form">
+        <input type="file" id="file" accept="application/pdf,.pdf" required>
+        <button type="submit">Yükle</button>
+      </form>
+      <p id="upload-msg" class="muted"></p>
+      <ul id="documents"></ul>
+    </section>
+    <section class="card">
+      <h2>Soru sor</h2>
+      <form id="ask-form">
+        <textarea id="question" rows="3" placeholder="Örneğin: Sözleşmenin fesih süresi nedir?" required></textarea>
+        <button type="submit">Sor</button>
+      </form>
+      <div id="answer" hidden>
+        <p id="answer-text"></p>
+        <p id="answer-meta" class="muted"></p>
+        <ol id="sources"></ol>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -91,3 +91,10 @@ def test_provider_error_is_502(settings, embedder, contract_pdf):
         response = client.post("/ask", json={"question": "Kira bedeli ne kadar?"})
     assert response.status_code == 502
     assert "HTTP 500" in response.json()["detail"]
+
+
+def test_index_page(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Belge Asistanı" in response.text
+    assert client.get("/static/app.js").status_code == 200
