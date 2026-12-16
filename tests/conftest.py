@@ -3,6 +3,7 @@ import os
 import pytest
 
 from belge_asistani.config import Settings
+from belge_asistani.embeddings import HashingEmbedder
 from pdfgen import make_pdf
 
 DIM = 256
@@ -48,3 +49,8 @@ def contract_pdf() -> bytes:
 @pytest.fixture
 def recipe_pdf() -> bytes:
     return make_pdf(RECIPE_PAGES)
+
+
+@pytest.fixture
+def embedder() -> HashingEmbedder:
+    return HashingEmbedder(DIM)
