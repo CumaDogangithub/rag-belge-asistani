@@ -1,10 +1,12 @@
 import os
 
 import pytest
+from fastapi.testclient import TestClient
 
 from belge_asistani.config import Settings
 from belge_asistani.embeddings import HashingEmbedder
 from belge_asistani.llm import ExtractiveLLM
+from belge_asistani.main import create_app
 from belge_asistani.store import MemoryStore
 from pdfgen import make_pdf
 
@@ -93,3 +95,10 @@ def postgres_url():
     if not url:
         pytest.skip("RAG_TEST_DATABASE_URL tanımlı değil")
     return url
+
+
+@pytest.fixture
+def client(settings, embedder, llm):
+    app = create_app(settings, embedder=embedder, llm=llm, store=MemoryStore(DIM))
+    with TestClient(app) as c:
+        yield c
