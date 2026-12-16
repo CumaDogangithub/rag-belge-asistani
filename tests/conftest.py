@@ -4,6 +4,7 @@ import pytest
 
 from belge_asistani.config import Settings
 from belge_asistani.embeddings import HashingEmbedder
+from belge_asistani.store import MemoryStore
 from pdfgen import make_pdf
 
 DIM = 256
@@ -54,3 +55,35 @@ def recipe_pdf() -> bytes:
 @pytest.fixture
 def embedder() -> HashingEmbedder:
     return HashingEmbedder(DIM)
+
+
+def _postgres_store(dim: int):
+    url = os.environ.get("RAG_TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("RAG_TEST_DATABASE_URL tanımlı değil")
+    from sqlalchemy import create_engine, text
+
+    from belge_asistani.store.postgres import PostgresStore, normalize_url
+
+    engine = create_engine(normalize_url(url))
+    with engine.begin() as conn:
+        conn.execute(text("DROP TABLE IF EXISTS chunks, documents, store_meta CASCADE"))
+    return PostgresStore(url, dim, "fake", engine=engine)
+
+
+@pytest.fixture(params=["memory", "postgres"])
+def store(request):
+    if request.param == "memory":
+        yield MemoryStore(DIM)
+        return
+    pg = _postgres_store(DIM)
+    yield pg
+    pg.close()
+
+
+@pytest.fixture
+def postgres_url():
+    url = os.environ.get("RAG_TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("RAG_TEST_DATABASE_URL tanımlı değil")
+    return url
